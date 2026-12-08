@@ -36,7 +36,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -275}
+  m_AnchoredPosition: {x: 0, y: -364}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6185849144142681969
@@ -370,7 +370,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 291}
+  m_AnchoredPosition: {x: 0, y: 309}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7430107893808485276
@@ -503,14 +503,14 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 44.75
-  m_fontSizeBase: 36
+  m_fontSize: 35
+  m_fontSizeBase: 35
   m_fontWeight: 400
-  m_enableAutoSizing: 1
+  m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -666,9 +666,9 @@ MonoBehaviour:
   painel: {fileID: 4381040156995573476}
   iconeSemente: {fileID: 4933166046576122837}
   texto: {fileID: 7751410270193483744}
-  formato: "Expedi\xE7\xE3o conclu\xEDda!\nForam encontrados vest\xEDgios de um(a)
-    {0}"
+  formato: "Expedi\xE7\xE3o conclu\xEDda!"
   textoInventarioCheio: "Invent\xE1rio cheio! Libere um espa\xE7o para pegar a recompensa."
   botaoPegar: {fileID: 2790178862015185821}
   somConcluida: {fileID: 8300000, guid: 1f06ce90da657e54aae971125bab17a8, type: 3}
   volume: 1
+  atraso: 8

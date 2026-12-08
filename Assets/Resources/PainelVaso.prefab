@@ -34,7 +34,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 9.8, y: 77.5}
+  m_AnchoredPosition: {x: 9.8, y: 83.1}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4951673151591320107
@@ -668,6 +668,9 @@ MonoBehaviour:
   somRegar: {fileID: 8300000, guid: 70b5f854960cf4b449c9213ed4df8037, type: 3}
   volume: 1
   duracaoVoltar: 0.25
+  alturaMira: 150
+  anguloRegando: 45
+  velocidadeInclinacao: 8
 --- !u!1 &1723161724473444008
 GameObject:
   m_ObjectHideFlags: 0
@@ -2100,8 +2103,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 16
+  m_fontSizeBase: 16
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2179,8 +2182,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -695.26245, y: -322.28845}
-  m_SizeDelta: {x: 344.0551, y: 58.3524}
+  m_AnchoredPosition: {x: -685.2627, y: -322.28845}
+  m_SizeDelta: {x: 324.0555, y: 58.3524}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2065359476621613108
 CanvasRenderer:
@@ -2237,8 +2240,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 16
+  m_fontSizeBase: 16
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2913,12 +2916,17 @@ MonoBehaviour:
   imagemVaso: {fileID: 3377360744617393938}
   imagemPlanta: {fileID: 6344557632454332510}
   fotoPlanta: {fileID: 2491036823781669091}
-  deslocamentoPlanta: {x: -9, y: 17}
+  deslocamentoPlanta: {x: -9, y: 19}
   ajusteYPorFase:
   - 0
   - 0
+  - -11
   - -15
-  - -15
+  vasoLuzProporcaoOriginal: 1
+  escalaVasoLuz: 2
+  deslocamentoVasoLuz: {x: 0, y: 150}
+  deslocamentoPlantaLuz: {x: 0, y: -77}
+  escalaPlantaLuzPainel: 0.85
 --- !u!1 &8375401935825635246
 GameObject:
   m_ObjectHideFlags: 0

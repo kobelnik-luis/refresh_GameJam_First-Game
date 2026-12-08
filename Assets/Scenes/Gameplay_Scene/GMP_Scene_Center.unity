@@ -622,7 +622,13 @@ MonoBehaviour:
   indicador: {fileID: 713387091}
   circulo: {fileID: 2106162011}
   concluido: {fileID: 1296132937}
-  indice: 1
+  corCirculoEnchendo: {r: 1, g: 0.85, b: 0.2, a: 1}
+  corCirculoPronto: {r: 0.3, g: 0.85, b: 0.3, a: 1}
+  velocidadeCirculo: 3
+  porta: {fileID: 0}
+  corDestaque: {r: 0.45, g: 1, b: 0.45, a: 0.45}
+  tamanhoDestaque: 1
+  indice: 4
 --- !u!1 &90511156
 GameObject:
   m_ObjectHideFlags: 0
@@ -708,7 +714,7 @@ GameObject:
   m_Component:
   - component: {fileID: 92143361}
   m_Layer: 5
-  m_Name: Indicador (1)
+  m_Name: Indicador 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1076,7 +1082,7 @@ GameObject:
   - component: {fileID: 452123850}
   - component: {fileID: 452123849}
   m_Layer: 5
-  m_Name: Image (2)
+  m_Name: Image 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1274,6 +1280,12 @@ MonoBehaviour:
   indicador: {fileID: 1157067325}
   circulo: {fileID: 21787979}
   concluido: {fileID: 1907726322}
+  corCirculoEnchendo: {r: 1, g: 0.85, b: 0.2, a: 1}
+  corCirculoPronto: {r: 0.3, g: 0.85, b: 0.3, a: 1}
+  velocidadeCirculo: 3
+  porta: {fileID: 0}
+  corDestaque: {r: 0.45, g: 1, b: 0.45, a: 0.45}
+  tamanhoDestaque: 1
   indice: 3
 --- !u!224 &599432853 stripped
 RectTransform:
@@ -1295,7 +1307,7 @@ GameObject:
   m_Component:
   - component: {fileID: 713387092}
   m_Layer: 5
-  m_Name: Indicador (1)
+  m_Name: Indicador 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1744,7 +1756,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1157067326}
   m_Layer: 5
-  m_Name: Indicador (3)
+  m_Name: Indicador 4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1832,6 +1844,12 @@ MonoBehaviour:
   indicador: {fileID: 1908240402}
   circulo: {fileID: 2066005768}
   concluido: {fileID: 421554006}
+  corCirculoEnchendo: {r: 1, g: 0.85, b: 0.2, a: 1}
+  corCirculoPronto: {r: 0.3, g: 0.85, b: 0.3, a: 1}
+  velocidadeCirculo: 3
+  porta: {fileID: 0}
+  corDestaque: {r: 0.45, g: 1, b: 0.45, a: 0.45}
+  tamanhoDestaque: 1
   indice: 2
 --- !u!1 &1237595284
 GameObject:
@@ -2462,7 +2480,7 @@ GameObject:
   - component: {fileID: 1690351342}
   - component: {fileID: 1690351341}
   m_Layer: 5
-  m_Name: Quantidade (2)
+  m_Name: Quantidade 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2910,6 +2928,12 @@ MonoBehaviour:
   indicador: {fileID: 92143360}
   circulo: {fileID: 901770588}
   concluido: {fileID: 1807590308}
+  corCirculoEnchendo: {r: 1, g: 0.85, b: 0.2, a: 1}
+  corCirculoPronto: {r: 0.3, g: 0.85, b: 0.3, a: 1}
+  velocidadeCirculo: 3
+  porta: {fileID: 0}
+  corDestaque: {r: 0.45, g: 1, b: 0.45, a: 0.45}
+  tamanhoDestaque: 1
   indice: 1
 --- !u!1 &1907726322
 GameObject:
@@ -2996,7 +3020,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1908240403}
   m_Layer: 5
-  m_Name: Indicador (2)
+  m_Name: Indicador 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3219,6 +3243,7 @@ MonoBehaviour:
   IMG_Default: {fileID: 21300000, guid: 7f97768ca0f23bb4d81e28b48d2af357, type: 3}
   IMG_Hover: {fileID: 21300000, guid: 2c354e2f500abdf4f862761e473c78ab, type: 3}
   estaAberta: 0
+  mostrarSoAberta: []
   corDefault: {r: 1, g: 1, b: 1, a: 1}
   corHover: {r: 1, g: 1, b: 1, a: 1}
   somAbrir: {fileID: 8300000, guid: 36ce90595a6499c4bb7eca1115d9c2a4, type: 3}
@@ -3400,7 +3425,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2cec304ada92bd49bbbe3abd6b920cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GerenciadorTempo
-  duracaoDia: 60
+  duracaoDia: 45
 --- !u!1 &2005193628
 GameObject:
   m_ObjectHideFlags: 0

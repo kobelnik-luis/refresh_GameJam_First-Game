@@ -11,6 +11,8 @@ public class Regador : MonoBehaviour
     [Header("Regar")]
     [SerializeField] AudioClip somRegar;
     [SerializeField, Range(0f, 1f)] float volume = 1f;
+    [Tooltip("Quanto acima do vaso o regador precisa ficar para regar (unidades do mundo). 0 = em cima do vaso.")]
+    [SerializeField] float alturaMira = 1f;
 
     [Header("Animacao de Regar")]
     [SerializeField] float anguloRegando = -20f;
@@ -146,8 +148,10 @@ public class Regador : MonoBehaviour
             ? (Vector2)sr.bounds.center
             : (Vector2)transform.position;
 
-        var vaso = Vaso.MaisPerto(centro)
-            ?? Vaso.MaisPerto(Mouse());
+        // Procura o vaso um pouco ABAIXO do regador: é preciso segurar o regador acima do vaso
+        Vector2 abaixo = new Vector2(0f, alturaMira);
+        var vaso = Vaso.MaisPerto(centro - abaixo)
+            ?? Vaso.MaisPerto((Vector2)Mouse() - abaixo);
 
         if (vaso != null &&
             vaso.Regando(Time.deltaTime))

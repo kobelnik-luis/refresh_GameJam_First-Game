@@ -297,7 +297,7 @@ MonoBehaviour:
   raioPlantio: 1
   escurecer: 0.6
   iconeSede: {fileID: 5394501629373362838}
-  iconeColetar: {fileID: 3513550070703775440}
+  iconeColetar: {fileID: 0}
   posicaoPlanta: {x: 0.3, y: 4.2}
   tamanhoPorFase:
   - 0.3
@@ -309,6 +309,9 @@ MonoBehaviour:
   toleranciaAcima: 25
   controleLuz: 0
   passoLuz: 25
+  escalaPlantaLuz: 1.5
+  basePlantaNoVasoLuz: 0.5
+  deslocamentoEncaixe: {x: 0, y: 0}
 --- !u!58 &539770724968205654
 CircleCollider2D:
   m_ObjectHideFlags: 0

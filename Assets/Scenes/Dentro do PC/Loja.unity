@@ -713,6 +713,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ComprarVaso
   preco: 100
+  itemComprado: {fileID: 0}
+  somCompra: {fileID: 8300000, guid: efbb2a5704d97b44e8c943200b2c0d16, type: 3}
+  volume: 1
   aviso: {fileID: 0}
   textoComprado: "Comprado! A caixa chegar\xE1 na sua porta."
   textoSemDinheiro: Dinheiro insuficiente

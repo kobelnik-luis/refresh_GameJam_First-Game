@@ -65,7 +65,7 @@ public class Vaso_Holder : MonoBehaviour
     }
 
     static Sprite circulo;
-    static Sprite Circulo()
+    public static Sprite Circulo() // também usado no destaque dos slots da geladeira
     {
         if (circulo) return circulo;
         const int n = 64;

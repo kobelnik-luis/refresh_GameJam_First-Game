@@ -153,6 +153,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CaixaVaso
   dono: {fileID: 0}
+  item: {fileID: 0}
 --- !u!114 &952011
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -879,7 +880,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2cec304ada92bd49bbbe3abd6b920cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GerenciadorTempo
-  duracaoDia: 60
+  duracaoDia: 45
 --- !u!1 &861208444
 GameObject:
   m_ObjectHideFlags: 0
@@ -1485,7 +1486,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1389931267
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1519,14 +1520,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.11320752, g: 0.11320752, b: 0.11320752, a: 1}
+  m_Color: {r: 0.8113208, g: 0.79218584, b: 0.79218584, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -7443756053782179069, guid: 990b9dfcfe116fc45bce2d2c6580414c, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2092,6 +2093,7 @@ MonoBehaviour:
   IMG_Default: {fileID: 5234045599654809877, guid: c4fb334682533a64fa44a6c276e19992, type: 3}
   IMG_Hover: {fileID: -341681347624803699, guid: dd130001c3e5eb24f93daf31d4497fd5, type: 3}
   estaAberta: 0
+  mostrarSoAberta: []
   corDefault: {r: 1, g: 1, b: 1, a: 1}
   corHover: {r: 1, g: 1, b: 1, a: 1}
   somAbrir: {fileID: 8300000, guid: 567f17c67f32d4c438449b71e9ad1762, type: 3}
@@ -2381,8 +2383,8 @@ RectTransform:
   - {fileID: 1269466596}
   - {fileID: 1502616140}
   - {fileID: 315134951}
-  - {fileID: 1389931267}
   - {fileID: 952015}
+  - {fileID: 1389931267}
   - {fileID: 552363494}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

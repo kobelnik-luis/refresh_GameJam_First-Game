@@ -12,7 +12,16 @@ public class RegadorUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
     [SerializeField, Range(0f, 1f)] float volume = 1f;
     [SerializeField] float duracaoVoltar = 0.25f;
 
+    [Header("Mira e inclinação (igual ao regador da GMP_Top)")]
+    [Tooltip("Quanto acima do vaso o regador precisa ficar para regar (unidades do Canvas). 0 = em cima do vaso.")]
+    [SerializeField] float alturaMira = 150f;
+    [Tooltip("Inclinação enquanto rega (graus). Se virar para o lado errado, troque o sinal.")]
+    [SerializeField] float anguloRegando = 45f;
+    [SerializeField] float velocidadeInclinacao = 8f;
+
     RectTransform rt;
+    Quaternion rotacaoOriginal;
+    bool regando;
     Canvas canvas;
     Vector2 origem; // anchoredPosition original (não depende do tamanho da tela)
     Vector2 mouse;
@@ -26,13 +35,15 @@ public class RegadorUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
         rt = (RectTransform)transform;
         canvas = GetComponentInParent<Canvas>().rootCanvas;
         origem = rt.anchoredPosition;
+        rotacaoOriginal = rt.localRotation;
     }
 
     void OnDisable()
     {
         arrastando = false;
+        regando = false;
         PararSom();
-        if (rt) rt.anchoredPosition = origem;
+        if (rt) { rt.anchoredPosition = origem; rt.localRotation = rotacaoOriginal; }
     }
 
     public void OnBeginDrag(PointerEventData ev)
@@ -54,18 +65,26 @@ public class RegadorUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
     public void OnEndDrag(PointerEventData ev)
     {
         arrastando = false;
+        regando = false;
         PararSom();
         StartCoroutine(Voltar());
     }
 
     void Update()
     {
-        if (!arrastando) return;
+        // Inclina enquanto rega e volta reto quando para
+        var destino = regando ? rotacaoOriginal * Quaternion.Euler(0f, 0f, anguloRegando) : rotacaoOriginal;
+        rt.localRotation = Quaternion.Slerp(rt.localRotation, destino, Mathf.Clamp01(velocidadeInclinacao * Time.unscaledDeltaTime));
+
+        if (!arrastando) { regando = false; return; }
 
         var vaso = PainelVaso.Instancia ? PainelVaso.Instancia.VasoAtual : null;
-        bool emCima = alvo && RectTransformUtility.RectangleContainsScreenPoint(alvo, mouse, Cam);
+        // Confere um ponto ABAIXO do regador: é preciso segurar o regador acima do vaso
+        Vector2 ponto = mouse - new Vector2(0f, alturaMira * canvas.scaleFactor);
+        bool emCima = alvo && RectTransformUtility.RectangleContainsScreenPoint(alvo, ponto, Cam);
 
-        if (vaso && emCima && vaso.Regando(Time.deltaTime)) TocarSom();
+        regando = vaso && emCima && vaso.Regando(Time.deltaTime);
+        if (regando) TocarSom();
         else PararSom();
     }
 

@@ -173,7 +173,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7145716799440377133, guid: d73a7946dffaa9f45bbdda323fb00819, type: 3}
       propertyPath: Vaso
-      value: 4
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -495,7 +495,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7145716799440377133, guid: d73a7946dffaa9f45bbdda323fb00819, type: 3}
       propertyPath: Vaso
-      value: 2
+      value: 4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -631,7 +631,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7145716799440377133, guid: d73a7946dffaa9f45bbdda323fb00819, type: 3}
       propertyPath: Vaso
-      value: 4
+      value: 6
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -885,11 +885,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
---- !u!4 &700346502 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
-  m_PrefabInstance: {fileID: 8015297557990973477}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &790773916
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -944,7 +939,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7145716799440377133, guid: d73a7946dffaa9f45bbdda323fb00819, type: 3}
       propertyPath: Vaso
-      value: 4
+      value: 7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1062,6 +1057,11 @@ MonoBehaviour:
   delayEncher: 1
   passoAgua: 25
   toleranciaAcima: 25
+  controleLuz: 0
+  passoLuz: 25
+  escalaPlantaLuz: 1.5
+  basePlantaNoVasoLuz: 0.5
+  deslocamentoEncaixe: {x: 0, y: 0}
 --- !u!212 &795794637
 SpriteRenderer:
   serializedVersion: 2
@@ -1427,7 +1427,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7145716799440377133, guid: d73a7946dffaa9f45bbdda323fb00819, type: 3}
       propertyPath: Vaso
-      value: 1
+      value: 3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1641,7 +1641,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2cec304ada92bd49bbbe3abd6b920cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GerenciadorTempo
-  duracaoDia: 60
+  duracaoDia: 45
 --- !u!1001 &1144022993
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1985,7 +1985,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7145716799440377133, guid: d73a7946dffaa9f45bbdda323fb00819, type: 3}
       propertyPath: Vaso
-      value: 6
+      value: 10
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2083,6 +2083,71 @@ Transform:
   m_Children: []
   m_Father: {fileID: 795794638}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1432049678
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 5.9540505
+      objectReference: {fileID: 0}
+    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -3.0115123
+      objectReference: {fileID: 0}
+    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3845449589543096807, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
+      propertyPath: m_Name
+      value: regador
+      objectReference: {fileID: 0}
+    - target: {fileID: 3845449589543096807, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5275344231158361364, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
+      propertyPath: anguloRegando
+      value: 45
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
 --- !u!1 &1513418146
 GameObject:
   m_ObjectHideFlags: 0
@@ -2379,6 +2444,11 @@ MonoBehaviour:
   delayEncher: 1
   passoAgua: 25
   toleranciaAcima: 25
+  controleLuz: 0
+  passoLuz: 25
+  escalaPlantaLuz: 1.5
+  basePlantaNoVasoLuz: 0.5
+  deslocamentoEncaixe: {x: 0, y: 0}
 --- !u!50 &1681051421
 Rigidbody2D:
   serializedVersion: 5
@@ -2597,7 +2667,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7145716799440377133, guid: d73a7946dffaa9f45bbdda323fb00819, type: 3}
       propertyPath: Vaso
-      value: 3
+      value: 5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2763,8 +2833,8 @@ Canvas:
   m_GameObject: {fileID: 1997836240}
   m_Enabled: 1
   serializedVersion: 3
-  m_RenderMode: 0
-  m_Camera: {fileID: 0}
+  m_RenderMode: 1
+  m_Camera: {fileID: 1682903131}
   m_PlaneDistance: 100
   m_PixelPerfect: 0
   m_ReceivesEvents: 1
@@ -2792,7 +2862,6 @@ RectTransform:
   - {fileID: 1191727781}
   - {fileID: 912519448}
   - {fileID: 1144022994}
-  - {fileID: 700346502}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -2911,6 +2980,11 @@ MonoBehaviour:
   delayEncher: 1
   passoAgua: 25
   toleranciaAcima: 25
+  controleLuz: 0
+  passoLuz: 25
+  escalaPlantaLuz: 1.5
+  basePlantaNoVasoLuz: 0.5
+  deslocamentoEncaixe: {x: 0, y: 0}
 --- !u!212 &2020576515
 SpriteRenderer:
   serializedVersion: 2
@@ -3042,7 +3116,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7145716799440377133, guid: d73a7946dffaa9f45bbdda323fb00819, type: 3}
       propertyPath: Vaso
-      value: 5
+      value: 9
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3107,7 +3181,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7145716799440377133, guid: d73a7946dffaa9f45bbdda323fb00819, type: 3}
       propertyPath: Vaso
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3188,7 +3262,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4648769657320376133, guid: 68cbfd962e6b17641b88554ed2f827db, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4648769657320376133, guid: 68cbfd962e6b17641b88554ed2f827db, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -3215,67 +3289,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 68cbfd962e6b17641b88554ed2f827db, type: 3}
---- !u!1001 &8015297557990973477
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1997836244}
-    m_Modifications:
-    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -954.4831
-      objectReference: {fileID: 0}
-    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -542.9074
-      objectReference: {fileID: 0}
-    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2136215048637635933, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3845449589543096807, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
-      propertyPath: m_Name
-      value: regador
-      objectReference: {fileID: 0}
-    - target: {fileID: 5275344231158361364, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
-      propertyPath: anguloRegando
-      value: 45
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 1e835f3be29f5e248a6c9130ab2b34e4, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -3284,6 +3297,7 @@ SceneRoots:
   - {fileID: 1009074483}
   - {fileID: 1997836244}
   - {fileID: 141913835}
+  - {fileID: 1432049678}
   - {fileID: 1513418148}
   - {fileID: 1681051418}
   - {fileID: 795794638}

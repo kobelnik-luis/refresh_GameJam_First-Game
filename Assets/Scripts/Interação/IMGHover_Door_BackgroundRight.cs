@@ -11,6 +11,10 @@ public class IMGHover_Door_BackgroundRight : MonoBehaviour, IPointerClickHandler
     public Sprite IMG_Hover;
     public bool estaAberta = false;
 
+    [Tooltip("Opcional: objetos que só aparecem com a porta aberta (ex.: os slots da geladeira).\n" +
+             "Com a porta fechada eles somem: não dá para pegar nem colocar sementes.")]
+    public GameObject[] mostrarSoAberta;
+
     [Header("Cores da Porta")]
     public Color corDefault = Color.white;
     public Color corHover = new Color(0.6f, 0.6f, 0.6f, 1f);
@@ -59,5 +63,9 @@ public class IMGHover_Door_BackgroundRight : MonoBehaviour, IPointerClickHandler
     {
         IMG.sprite = estaAberta ? IMG_Hover : IMG_Default;
         IMG.color = estaAberta ? corHover : corDefault;
+
+        if (mostrarSoAberta != null)
+            foreach (var o in mostrarSoAberta)
+                if (o) o.SetActive(estaAberta);
     }
 }

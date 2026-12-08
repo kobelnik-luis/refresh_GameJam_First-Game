@@ -117,7 +117,7 @@ public class ItemData : ScriptableObject
     {
         if (preGerada) return preGerada;
         var item = CreateInstance<ItemData>();
-        item.name = item.nome = (string.IsNullOrEmpty(nome) ? name : nome.Trim()) + " (pré)";
+        item.name = item.nome = (string.IsNullOrEmpty(nome) ? name : nome.Trim()) + " (colocar na geladeira)";
         item.icone = iconeFrigorificoPre ? iconeFrigorificoPre : icone;
         item.iconeFrigorificoPre = item.icone;
         item.iconeFrigorificoPos = iconeFrigorificoPos ? iconeFrigorificoPos : icone;

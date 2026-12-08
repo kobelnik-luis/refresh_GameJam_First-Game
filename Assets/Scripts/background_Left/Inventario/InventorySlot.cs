@@ -10,8 +10,33 @@ using UnityEngine.UI;
 //   - soltar em qualquer outro lugar -> o item volta para o slot
 // Clique rápido (sem arrastar e sem segurar) numa planta adulta -> abre o painel do vaso.
 public class InventorySlot : MonoBehaviour,
-    IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerClickHandler, IPointerDownHandler
+    IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerClickHandler, IPointerDownHandler,
+    IPointerEnterHandler, IPointerExitHandler
 {
+    // ---- Nome do item ao passar o mouse ----
+    bool mouseEmCima;
+
+    public void OnPointerEnter(PointerEventData ev)
+    {
+        mouseEmCima = true;
+        MostrarNome();
+    }
+
+    public void OnPointerExit(PointerEventData ev)
+    {
+        mouseEmCima = false;
+        Tooltip.Esconder(this);
+    }
+
+    void MostrarNome()
+    {
+        var e = Entrada;
+        if (!mouseEmCima || e == null || !e.item || fantasma) { Tooltip.Esconder(this); return; }
+        string nome = string.IsNullOrEmpty(e.item.nome) ? e.item.name : e.item.nome;
+        if (e.item.ehFossil) nome = nome.Trim() + " (Arraste-me até o microscópio para me estudar)";
+        Tooltip.Mostrar(nome, this);
+    }
+
     [Tooltip("Distância (unidades do mundo) para um item Vaso encaixar num slot livre do jardim")]
     [SerializeField] float raioSlotVaso = 1.5f;
     [Tooltip("Segurou mais que isso (segundos) = não é clique (é para pegar/arrastar)")]
@@ -26,8 +51,55 @@ public class InventorySlot : MonoBehaviour,
     [SerializeField] GameObject indicador; // objeto que agrupa o círculo (some com o slot vazio)
     [SerializeField] Image circulo;        // a parte que vai se fechando
     [SerializeField] GameObject concluido; // opcional: aparece quando completa (ex.: o ✔)
+    [Tooltip("Cor do círculo enquanto vai se preenchendo (semente ficando pronta)")]
+    [SerializeField] Color corCirculoEnchendo = new Color(1f, 0.85f, 0.2f, 1f); // amarelo
     [SerializeField] Color corCirculoPronto = new Color(0.3f, 0.85f, 0.3f, 1f); // círculo completo = verde
-    Color corCirculoOriginal = Color.white;
+    [Tooltip("Quão rápido o círculo alcança o progresso real (anima ao abrir/colocar a semente)")]
+    [SerializeField] float velocidadeCirculo = 3f;
+
+    [Header("Porta do frigorífico")]
+    [Tooltip("Porta que abre/fecha a geladeira. Vazio = procura nos pais (o objeto Frigorífico).\n" +
+             "Porta fechada: a semente e o círculo continuam aparecendo, mas o slot não pode ser usado.")]
+    [SerializeField] IMGHover_Door_BackgroundRight porta;
+    bool portaAberta = true;
+    bool PortaFechada => local == Inventario.Local.Frigorifico && porta && !porta.estaAberta;
+
+    [Header("Destaque (só no frigorífico): slot livre enquanto arrasta uma semente que pode entrar")]
+    [SerializeField] Color corDestaque = new Color(0.45f, 1f, 0.45f, 0.45f);
+    [Tooltip("Tamanho do círculo em relação ao slot (1 = do tamanho do slot)")]
+    [SerializeField] float tamanhoDestaque = 1f;
+    Image destaque;
+    static ItemData itemArrastado; // semente sendo arrastada agora (null = nenhuma)
+    static readonly System.Collections.Generic.List<InventorySlot> slotsFrigorifico =
+        new System.Collections.Generic.List<InventorySlot>();
+
+    static void DestacarFrigorifico(ItemData item)
+    {
+        itemArrastado = item;
+        foreach (var s in slotsFrigorifico) if (s) s.AtualizarDestaque();
+    }
+
+    void AtualizarDestaque()
+    {
+        bool mostrar = itemArrastado && isActiveAndEnabled && !PortaFechada && !TemItem && PodeReceber(itemArrastado);
+        if (mostrar && !destaque) CriarDestaque();
+        if (destaque) destaque.gameObject.SetActive(mostrar);
+    }
+
+    // Círculo colorido atrás do ícone, centralizado no slot
+    void CriarDestaque()
+    {
+        var go = new GameObject("Destaque", typeof(RectTransform), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(transform, false);
+        rt.SetAsFirstSibling(); // atrás do ícone
+        float lado = Mathf.Min(((RectTransform)transform).rect.width, ((RectTransform)transform).rect.height) * tamanhoDestaque;
+        rt.sizeDelta = new Vector2(lado, lado);
+        destaque = go.GetComponent<Image>();
+        destaque.sprite = Vaso_Holder.Circulo();
+        destaque.color = corDestaque;
+        destaque.raycastTarget = false;
+    }
 
     // -1 = automático: usa a ordem do slot entre os irmãos (1º slot = 0, 2º = 1...)
     [SerializeField] int indice = -1;
@@ -70,8 +142,21 @@ public class InventorySlot : MonoBehaviour,
             circulo.fillOrigin = (int)Image.Origin360.Top;
             circulo.fillClockwise = true;
             circulo.raycastTarget = false;
-            corCirculoOriginal = circulo.color;
         }
+
+        if (local == Inventario.Local.Frigorifico && !porta)
+            porta = GetComponentInParent<IMGHover_Door_BackgroundRight>();
+    }
+
+    // Porta fechada: a semente continua visível, mas o clique "atravessa" o slot
+    // (vai para a porta, que abre a geladeira). Não dá para pegar, soltar nem ver o nome.
+    void AplicarPorta()
+    {
+        portaAberta = !PortaFechada;
+        icone.raycastTarget = portaAberta;
+        if (TryGetComponent(out Graphic g)) g.raycastTarget = portaAberta;
+        if (!portaAberta) { mouseEmCima = false; Tooltip.Esconder(this); }
+        AtualizarDestaque();
     }
 
     bool mostrandoPos;
@@ -80,10 +165,25 @@ public class InventorySlot : MonoBehaviour,
     {
         if (local != Inventario.Local.Frigorifico) return;
 
+        // Pisca suave enquanto destacado
+        if (destaque && destaque.gameObject.activeSelf)
+        {
+            var c = corDestaque;
+            c.a *= 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 6f);
+            destaque.color = c;
+        }
+
+        if (PortaFechada == portaAberta) AplicarPorta(); // a porta abriu/fechou
+
         var e = Entrada;
         if (e == null) return;
 
-        if (circulo) circulo.fillAmount = e.Progresso;
+        // Círculo se preenche de amarelo, animado, até o progresso real; completo = verde
+        if (circulo)
+        {
+            circulo.fillAmount = Mathf.MoveTowards(circulo.fillAmount, e.Progresso, velocidadeCirculo * Time.deltaTime);
+            circulo.color = e.Pronta && circulo.fillAmount >= 0.999f ? corCirculoPronto : corCirculoEnchendo;
+        }
         if (e.Pronta && e.item && e.item.viraNoFrigorifico) Inventario.Amadurecer(); // pré -> semente de verdade
         if (e.Pronta != mostrandoPos) Atualizar(); // completou -> troca para o sprite "pós"
     }
@@ -98,8 +198,21 @@ public class InventorySlot : MonoBehaviour,
     }
 
     // Cada slot se atualiza sozinho: vazio = invisível (só aparece a arte da barra)
-    void OnEnable()  { Inventario.Mudou += Atualizar; Atualizar(); }
-    void OnDisable() { Inventario.Mudou -= Atualizar; }
+    void OnEnable()
+    {
+        Inventario.Mudou += Atualizar;
+        Atualizar();
+        if (local == Inventario.Local.Frigorifico) { slotsFrigorifico.Add(this); AtualizarDestaque(); }
+    }
+
+    void OnDisable()
+    {
+        Inventario.Mudou -= Atualizar;
+        mouseEmCima = false;
+        Tooltip.Esconder(this);
+        slotsFrigorifico.Remove(this);
+        if (destaque) destaque.gameObject.SetActive(false);
+    }
 
     void Atualizar()
     {
@@ -119,10 +232,12 @@ public class InventorySlot : MonoBehaviour,
         if (indicador) indicador.SetActive(noFrigorifico && e != null);
         if (circulo)
         {
-            circulo.fillAmount = e != null ? e.Progresso : 0f;
-            circulo.color = mostrandoPos ? corCirculoPronto : corCirculoOriginal; // completo = verde
+            if (e == null) circulo.fillAmount = 0f; // semente nova começa vazia e o Update anima o preenchimento
+            circulo.color = mostrandoPos && circulo.fillAmount >= 0.999f ? corCirculoPronto : corCirculoEnchendo;
         }
         if (concluido) concluido.SetActive(mostrandoPos);
+        if (noFrigorifico) AplicarPorta();
+        if (mouseEmCima) MostrarNome(); // o item mudou com o mouse em cima (ex.: semente pré ficou pronta)
     }
 
     public void Definir(Sprite sprite, int quantidade)
@@ -146,7 +261,7 @@ public class InventorySlot : MonoBehaviour,
     public RectTransform IconeRect => icone.rectTransform;
     public Inventario.Local Local => local;
     public bool PodeReceber(ItemData item) => Inventario.PodeAdicionarNoSlot(item, indice, local);
-    public bool Visivel => isActiveAndEnabled &&
+    public bool Visivel => isActiveAndEnabled && !PortaFechada &&
         transform.lossyScale.x > canvas.transform.lossyScale.x * 0.05f; // barra recolhida = escala ~0
 
     bool TemItem => indice >= 0 && indice < Inventario.De(local).Count && Inventario.De(local)[indice] != null;
@@ -155,6 +270,7 @@ public class InventorySlot : MonoBehaviour,
     {
         if (!TemItem) { ev.pointerDrag = null; return; } // slot vazio não arrasta
         if (Inventario.Fixo(Entrada.item)) { ev.pointerDrag = null; return; } // lista de afazeres não arrasta
+        Tooltip.Esconder(this); // arrastando: o nome some
 
         // Cria o fantasma no canvas raiz, por cima de tudo, sem bloquear raycasts
         var go = new GameObject("ItemArrastado", typeof(RectTransform), typeof(Image));
@@ -178,6 +294,10 @@ public class InventorySlot : MonoBehaviour,
 
         // Arrastando um vaso novo: destaca os slots livres do jardim
         if (Entrada != null && Entrada.item && Entrada.item.ehVaso) Vaso_Holder.Destacar(true);
+
+        // Arrastando do inventário uma semente que pode ir para a geladeira: destaca os slots livres dela
+        if (local == Inventario.Local.Inventario && Inventario.PodeIrPraGeladeira(Entrada.item))
+            DestacarFrigorifico(Entrada.item);
     }
 
     public void OnDrag(PointerEventData ev)
@@ -191,6 +311,7 @@ public class InventorySlot : MonoBehaviour,
         fantasma = null;
         icone.canvasRenderer.SetAlpha(1f);
         Vaso_Holder.Destacar(false); // soltou: tira o destaque dos slots
+        DestacarFrigorifico(null);
 
         // Soltou fora da UI? Tenta entregar para algo no mundo (ex.: um vaso).
         if (ev.pointerCurrentRaycast.gameObject == null && TemItem)

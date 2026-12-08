@@ -86,6 +86,18 @@ public class PainelVaso : MonoBehaviour
              "Crescendo e Final não têm terra no desenho, então descem para dentro do vaso.")]
     [SerializeField] float[] ajusteYPorFase = { 0f, 0f, -15f, -15f };
 
+    [Header("Vaso com luz (só ele; o vaso comum não muda)")]
+    [Tooltip("Mostra o vaso com luz com a proporção original da imagem (sem esticar para a caixa do vaso comum)")]
+    [SerializeField] bool vasoLuzProporcaoOriginal = true;
+    [Tooltip("Tamanho do vaso com luz em relação à caixa do vaso (1 = cabe na mesma caixa)")]
+    [SerializeField] float escalaVasoLuz = 1f;
+    [Tooltip("Move o vaso com luz (x: + direita, y: + cima)")]
+    [SerializeField] Vector2 deslocamentoVasoLuz = Vector2.zero;
+    [Tooltip("Move a planta só no vaso com luz, somado ao Deslocamento Planta (x: + direita, y: + cima)")]
+    [SerializeField] Vector2 deslocamentoPlantaLuz = Vector2.zero;
+    [Tooltip("Tamanho da planta só no vaso com luz, em todas as fases (1 = igual ao vaso comum, 0.8 = 20% menor)")]
+    [SerializeField] float escalaPlantaLuzPainel = 1f;
+
     // Posição, tamanho, pivot e escala do vaso e da planta grandes EXATAMENTE como estão no prefab.
     // São guardados ao iniciar e reaplicados sempre que o painel mostra uma planta.
     struct Layout { public Vector2 pos, tamanho, pivot; public Vector3 escala; }
@@ -179,13 +191,15 @@ public class PainelVaso : MonoBehaviour
     Inventario.Local itemLocal;
     bool ModoItem => itemAberto != null;
     Sprite ultimoSpriteVaso; // vaso mostrado atrás da planta do inventário
+    bool ultimoVasoLuz;      // esse vaso era o com luz?
+    bool vasoLuzNaTela;      // o vaso mostrado agora é o com luz (ajustes da seção "Vaso com luz")
     RegadorUI regadorUI;     // escondido quando a planta vem do inventário (não há o que regar)
 
     void Mostrar(Vaso vaso)
     {
         VasoAtual = vaso;
         itemAberto = null;
-        if (vaso.SpriteVaso) ultimoSpriteVaso = vaso.SpriteVaso;
+        if (vaso.SpriteVaso) { ultimoSpriteVaso = vaso.SpriteVaso; ultimoVasoLuz = vaso.ControleLuz; }
         MostrarDados(vaso.Semente);
 
         // Água: barra e medidor abrem já no nível atual
@@ -309,6 +323,8 @@ public class PainelVaso : MonoBehaviour
         // Moldura: a foto própria da semente; sem foto, o desenho da planta na fase atual
         Mostrar(fotoPlanta, v.Semente.fotoPainel ? v.Semente.fotoPainel : ItemData.Recortar(v.SpritePlanta));
         Fixar(imagemVaso, layoutVaso);
+        vasoLuzNaTela = v.ControleLuz;
+        AjustarVasoLuz();
         float final = v.TamanhoNaFase(ItemData.FaseFinal);
         PosicionarPlanta(v.Fase, final > 0f ? v.TamanhoNaFase(v.Fase) / final : 1f);
 
@@ -338,6 +354,8 @@ public class PainelVaso : MonoBehaviour
         Mostrar(imagemPlanta, spriteFinal);
         Mostrar(fotoPlanta, p.fotoPainel ? p.fotoPainel : spriteFinal);
         Fixar(imagemVaso, layoutVaso);
+        vasoLuzNaTela = ultimoVasoLuz;
+        AjustarVasoLuz();
         PosicionarPlanta(ItemData.FaseFinal, 1f);
 
         Escrever(textoVender, string.Format(formatoVender, PrecoItem));
@@ -388,6 +406,7 @@ public class PainelVaso : MonoBehaviour
         var rt = imagemPlanta.rectTransform;
 
         float lado = Mathf.Max(layoutPlanta.tamanho.x, layoutPlanta.tamanho.y) * proporcao; // lado maior
+        if (vasoLuzNaTela) lado *= escalaPlantaLuzPainel;
 
         // Mantém a proporção do desenho (não estica)
         Vector2 px = imagemPlanta.sprite.rect.size;
@@ -400,7 +419,26 @@ public class PainelVaso : MonoBehaviour
         rt.sizeDelta = tamanho;
         float ajusteFase = ajusteYPorFase != null && ajusteYPorFase.Length > 0
             ? ajusteYPorFase[Mathf.Clamp(fase, 0, ajusteYPorFase.Length - 1)] : 0f;
-        rt.anchoredPosition = basePlanta + deslocamentoPlanta + new Vector2(0f, ajusteFase);
+        rt.anchoredPosition = basePlanta + deslocamentoPlanta + new Vector2(0f, ajusteFase)
+                              + (vasoLuzNaTela ? deslocamentoPlantaLuz : Vector2.zero);
+    }
+
+    // Só o vaso com luz: proporção original da imagem (cabe na caixa do vaso sem esticar), tamanho e posição próprios
+    void AjustarVasoLuz()
+    {
+        if (!vasoLuzNaTela || !imagemVaso) return;
+        var rt = imagemVaso.rectTransform;
+        Vector2 caixa = layoutVaso.tamanho;
+        Vector2 tamanho = caixa;
+        if (vasoLuzProporcaoOriginal && imagemVaso.sprite)
+        {
+            Vector2 px = imagemVaso.sprite.rect.size;
+            float k = Mathf.Min(caixa.x / px.x, caixa.y / px.y); // maior tamanho que cabe sem distorcer
+            tamanho = px * k;
+        }
+        imagemVaso.preserveAspect = false; // o tamanho já respeita a proporção
+        rt.sizeDelta = tamanho * escalaVasoLuz;
+        rt.anchoredPosition = layoutVaso.pos + deslocamentoVasoLuz;
     }
 
     static Sprite spriteBranco;

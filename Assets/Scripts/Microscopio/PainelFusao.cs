@@ -53,11 +53,28 @@ public class PainelFusao : MonoBehaviour
     [Header("Mensagem (opcional)")]
     [SerializeField] TMP_Text texto;
     [SerializeField] string textoInicial = "Selecione duas plantas para realizar a fusão e gerar uma nova espécie.";
+    [Tooltip("Acrescentado no fim do Texto Inicial (antes do ponto final). {0} = Preco Fusao. Vazio = não acrescenta nada.")]
+    [SerializeField] string formatoPreco = " por {0} reais";
+
+    // Texto inicial com o preço da fusão: "... nova espécie por 100 reais."
+    string TextoInicial
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(formatoPreco)) return textoInicial;
+            string t = textoInicial.TrimEnd();
+            bool ponto = t.EndsWith(".");
+            if (ponto) t = t.Substring(0, t.Length - 1);
+            return t + string.Format(formatoPreco, precoFusao) + (ponto ? "." : "");
+        }
+    }
     [SerializeField] string formatoResultado = "Nova espécie: {0}!\nLeve a semente à geladeira até ela ficar pronta.";
     [SerializeField] string textoNaoFunde = "Essas plantas não podem se fundir.";
     [SerializeField] string textoInventarioCheio = "Inventário cheio! Libere um espaço.";
 
     [Header("Sons (opcional)")]
+    [Tooltip("Toca ao clicar num botão de planta (escolher ou desmarcar)")]
+    [SerializeField] AudioClip somEscolher;
     [SerializeField] AudioClip somFusao;
     [SerializeField] AudioClip somColetar;
     [SerializeField, Range(0f, 1f)] float volume = 1f;
@@ -141,7 +158,8 @@ public class PainelFusao : MonoBehaviour
         if (estado != Estado.Escolhendo || !especie) return;
         if (ladoEsquerdo) selE = selE == especie ? null : especie; // clicar de novo desmarca
         else selD = selD == especie ? null : especie;
-        Mensagem(textoInicial);
+        Tocar(somEscolher);
+        Mensagem(TextoInicial);
         Atualizar();
     }
 
@@ -188,7 +206,7 @@ public class PainelFusao : MonoBehaviour
     void CliqueFundir()
     {
         if (estado == Estado.Coletar) { Coletar(); return; }
-        if (estado != Estado.Escolhendo || !selE || !selD) return;
+        if (estado != Estado.Escolhendo || !selE || !selD) { Mensagem("Escolha uma planta de cada lado."); return; }
 
         var receitas = ReceitasFusao.Atual;
         pronta = receitas ? receitas.Resultado(selE, selD) : null;
@@ -261,7 +279,7 @@ public class PainelFusao : MonoBehaviour
         if (dnaEsquerda) { Mover(dnaEsquerda, posE, posE, escE, rotE, 0f, 0f); dnaEsquerda.gameObject.SetActive(false); }
         if (dnaDireita) { Mover(dnaDireita, posD, posD, escD, rotD, 0f, 0f); dnaDireita.gameObject.SetActive(false); }
         if (dnaResultado) { dnaResultado.localScale = escResultado; dnaResultado.gameObject.SetActive(false); }
-        Mensagem(textoInicial);
+        Mensagem(TextoInicial);
         Atualizar();
     }
 
@@ -358,6 +376,7 @@ public class PainelFusao : MonoBehaviour
     void Mensagem(string t)
     {
         if (texto) texto.text = t;
+        if (t != TextoInicial) Debug.Log("Fusão: " + t); // aparece no Console mesmo sem o campo Texto ligado
     }
 
     void Tocar(AudioClip clip)

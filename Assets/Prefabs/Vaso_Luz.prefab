@@ -14,7 +14,7 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: a4f994a70fab66e4fbc939a9b77313a8, type: 3}
     - target: {fileID: 2552015191352729768, guid: 1d04f8ebeaa28ee448e4b2ef2cd7c0bf, type: 3}
       propertyPath: m_WasSpriteAssigned
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3168474178496885773, guid: 1d04f8ebeaa28ee448e4b2ef2cd7c0bf, type: 3}
       propertyPath: m_LocalPosition.y
@@ -26,11 +26,11 @@ PrefabInstance:
       objectReference: {fileID: -3964673835849196203, guid: 80ec26af646588343996729e18b91552, type: 3}
     - target: {fileID: 4634985263771672184, guid: 1d04f8ebeaa28ee448e4b2ef2cd7c0bf, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.15
+      value: 0.14
       objectReference: {fileID: 0}
     - target: {fileID: 4634985263771672184, guid: 1d04f8ebeaa28ee448e4b2ef2cd7c0bf, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.17
+      value: 0.14
       objectReference: {fileID: 0}
     - target: {fileID: 4634985263771672184, guid: 1d04f8ebeaa28ee448e4b2ef2cd7c0bf, type: 3}
       propertyPath: m_LocalScale.z
@@ -123,6 +123,26 @@ PrefabInstance:
     - target: {fileID: 9146590739171349098, guid: 1d04f8ebeaa28ee448e4b2ef2cd7c0bf, type: 3}
       propertyPath: controleLuz
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9146590739171349098, guid: 1d04f8ebeaa28ee448e4b2ef2cd7c0bf, type: 3}
+      propertyPath: escalaPlantaLuz
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9146590739171349098, guid: 1d04f8ebeaa28ee448e4b2ef2cd7c0bf, type: 3}
+      propertyPath: basePlantaNoVasoLuz
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 9146590739171349098, guid: 1d04f8ebeaa28ee448e4b2ef2cd7c0bf, type: 3}
+      propertyPath: deslocamentoEncaixe.y
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 9146590739171349098, guid: 1d04f8ebeaa28ee448e4b2ef2cd7c0bf, type: 3}
+      propertyPath: 'tamanhoPorFase.Array.data[2]'
+      value: 1.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 9146590739171349098, guid: 1d04f8ebeaa28ee448e4b2ef2cd7c0bf, type: 3}
+      propertyPath: 'tamanhoPorFase.Array.data[3]'
+      value: 1.55
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

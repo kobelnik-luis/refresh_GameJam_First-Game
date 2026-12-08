@@ -28,12 +28,16 @@ public class PainelReconstrucao : MonoBehaviour
     [SerializeField] Vector2 pontaFechada = new Vector2(0.117f, 0.18f);
     [Tooltip("Comprimento da pinça em relação ao diâmetro do círculo (0.3 = 30% do círculo)")]
     [SerializeField, Range(0.1f, 0.6f)] float comprimentoPinca = 0.3f;
-    [Tooltip("Velocidade máxima da pinça do teclado (W A S D)")]
-    [SerializeField] float velocidadeMaxTeclado = 350f;
-    [Tooltip("Quão rápido ela acelera e freia (maior = mais firme)")]
-    [SerializeField] float aceleracaoTeclado = 2500f;
+    [Tooltip("Velocidade máxima da pinça do teclado (W A S D), em diâmetros do círculo por segundo")]
+    [SerializeField] float velocidadeMaxTeclado = 1.1f;
+    [Tooltip("Tempo (segundos) para chegar na velocidade máxima / parar. Menor = mais firme")]
+    [SerializeField, Range(0.01f, 0.5f)] float tempoAceleracao = 0.08f;
     [Tooltip("Segurando Shift: velocidade multiplicada por isto (movimento fino)")]
     [SerializeField, Range(0.1f, 1f)] float fatorPreciso = 0.35f;
+    [Tooltip("Folga para pegar uma peça: a ponta não precisa estar exatamente em cima (unidades do círculo)")]
+    [SerializeField] float folgaPegar = 25f;
+    [Tooltip("Cor da peça quando a pinça está em cima dela (dá para pegar)")]
+    [SerializeField] Color corDestaque = new Color(1f, 1f, 0.6f, 1f);
     Vector2 velTeclado;
     [SerializeField] KeyCode teclaFechar = KeyCode.E;
 
@@ -114,8 +118,8 @@ public class PainelReconstrucao : MonoBehaviour
         MontarPecas();
         direita = Criar(pincaMouse, false);
         esquerda = Criar(pincaTeclado, true);
-        if (esquerda != null) { esquerda.rt.position = NoCirculo(posicaoInicialPincaTeclado); ManterDentro(esquerda.rt); }
-        if (direita != null) { direita.rt.position = NoCirculo(Vector2.zero); ManterDentro(direita.rt); }
+        if (esquerda != null) esquerda.rt.position = Limitar(NoCirculo(posicaoInicialPincaTeclado));
+        if (direita != null) direita.rt.position = Limitar(NoCirculo(Vector2.zero));
         ManterDentro(dnaQuebrado);
         ManterDentro(pedaco);
         Cursor.visible = false; // a pinça da direita é o cursor
@@ -285,7 +289,6 @@ public class PainelReconstrucao : MonoBehaviour
         p.img.sprite = spr;
         p.rt.pivot = p.fechada ? pontaFechada : pontaAberta; // a ponta fica sempre no mesmo lugar
         p.rt.sizeDelta = spr.rect.size * (comprimentoPinca * Diametro / spr.rect.width);
-        ManterDentro(p.rt);
     }
 
     void Update()
@@ -295,40 +298,58 @@ public class PainelReconstrucao : MonoBehaviour
         // Pinça direita: segue o mouse; botão esquerdo segurado = fechada
         if (direita != null)
         {
-            // Ponta da pinça exatamente no mouse (sem atraso); na borda, desliza
+            // Ponta da pinça exatamente no mouse (sem atraso). Só a PONTA fica presa ao círculo:
+            // ela alcança o círculo inteiro e o resto da pinça é cortado pela máscara.
             if (RectTransformUtility.ScreenPointToWorldPointInRectangle(CanvasRT, Input.mousePosition, Cam, out Vector3 m))
-                ColocarDentro(direita.rt, m);
+                direita.rt.position = Limitar(m);
             Fechar(direita, Input.GetMouseButton(0));
         }
 
-        // Pinça esquerda: WASD; E alterna
+        // Pinça esquerda: WASD (ou setas); E alterna
         if (esquerda != null)
         {
             Vector2 dir = Vector2.zero;
-            if (Input.GetKey(KeyCode.W)) dir.y += 1f;
-            if (Input.GetKey(KeyCode.S)) dir.y -= 1f;
-            if (Input.GetKey(KeyCode.D)) dir.x += 1f;
-            if (Input.GetKey(KeyCode.A)) dir.x -= 1f;
-            // Aceleração/freio suaves; Shift = movimento lento e preciso
+            if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) dir.y += 1f;
+            if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) dir.y -= 1f;
+            if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) dir.x += 1f;
+            if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) dir.x -= 1f;
+
+            // Velocidade em unidades do círculo (a mesma sensação em qualquer tamanho de círculo)
             bool preciso = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-            Vector2 alvoVel = dir.normalized * velocidadeMaxTeclado * (preciso ? fatorPreciso : 1f);
-            velTeclado = Vector2.MoveTowards(velTeclado, alvoVel, aceleracaoTeclado * Time.deltaTime);
-            if (velTeclado.sqrMagnitude > 0.0001f)
+            Vector2 alvoVel = dir.normalized * velocidadeMaxTeclado * Diametro * (preciso ? fatorPreciso : 1f);
+            // Aproximação suave e sem trancos (independe do FPS)
+            float k = 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(tempoAceleracao, 0.001f));
+            velTeclado = Vector2.Lerp(velTeclado, alvoVel, k);
+            if (dir == Vector2.zero && velTeclado.sqrMagnitude < 1f) velTeclado = Vector2.zero;
+
+            if (velTeclado != Vector2.zero)
             {
-                Vector3 antes = esquerda.rt.position;
-                Vector3 local = CanvasRT.InverseTransformPoint(antes);
+                Vector3 local = Espaco.InverseTransformPoint(esquerda.rt.position);
                 local += (Vector3)(velTeclado * Time.deltaTime);
-                ColocarDentro(esquerda.rt, CanvasRT.TransformPoint(local));
-                if ((esquerda.rt.position - antes).sqrMagnitude < 1e-8f) velTeclado = Vector2.zero; // bateu na borda
+                Vector3 novo = Limitar(Espaco.TransformPoint(local));
+                // Na borda: tira só a parte da velocidade que empurra para fora, então ela desliza pela borda
+                Vector2 empurrado = (Vector2)(Espaco.InverseTransformPoint(novo) - local);
+                if (empurrado.sqrMagnitude > 1e-6f)
+                {
+                    Vector2 n = empurrado.normalized;
+                    float contra = Vector2.Dot(velTeclado, n);
+                    if (contra < 0f) velTeclado -= n * contra;
+                }
+                esquerda.rt.position = novo;
             }
             if (Input.GetKeyDown(teclaFechar)) Fechar(esquerda, !esquerda.fechada);
         }
 
-        // Peças seguras acompanham a ponta da pinça
+        // Peças seguras acompanham a ponta da pinça. A peça não sai do círculo; quando ela
+        // encosta na borda, a pinça para junto com ela (não "escorrega" da peça).
         foreach (var p in new[] { direita, esquerda })
             if (p != null && p.segurando)
-                ColocarDentro(p.segurando, p.rt.position + p.offset); // peça também não sai do círculo
+            {
+                ColocarDentro(p.segurando, p.rt.position + p.offset);
+                p.rt.position = p.segurando.position - p.offset;
+            }
 
+        Destacar();
         VerificarEncaixe();
     }
 
@@ -340,18 +361,61 @@ public class PainelReconstrucao : MonoBehaviour
 
         if (!fechar) { p.segurando = null; return; } // abriu: solta
 
-        // Fechou: pega a peça que estiver na ponta (o pedaço tem prioridade, é menor)
-        Vector2 tela = RectTransformUtility.WorldToScreenPoint(Cam, p.rt.position);
+        // Fechou: pega a peça que estiver na ponta (o pedaço tem prioridade, é menor).
+        // Tem uma folga em volta da peça, para não precisar acertar o pixel exato.
         foreach (var peca in new[] { pedaco, dnaQuebrado })
         {
             if (!peca || Segurada(peca)) continue;
-            if (!RectTransformUtility.RectangleContainsScreenPoint(peca, tela, Cam)) continue;
+            if (!PertoDe(peca, p.rt.position)) continue;
             p.segurando = peca;
             p.offset = peca.position - p.rt.position;
             Tocar(somPegar);
             break;
         }
     }
+
+    // Ponta (mundo) dentro da peça, com folga em unidades do círculo
+    bool PertoDe(RectTransform peca, Vector3 ponta)
+    {
+        Vector2 local = peca.InverseTransformPoint(ponta);
+        float escala = Espaco.TransformVector(Vector3.right).magnitude / Mathf.Max(peca.TransformVector(Vector3.right).magnitude, 1e-5f);
+        float folga = folgaPegar * escala; // folga convertida para as unidades da peça
+        Rect r = peca.rect;
+        return local.x >= r.xMin - folga && local.x <= r.xMax + folga &&
+               local.y >= r.yMin - folga && local.y <= r.yMax + folga;
+    }
+
+    // Peça clareia quando uma pinça ABERTA está em cima dela (dá para pegar) ou quando está sendo segurada
+    readonly System.Collections.Generic.Dictionary<RectTransform, (Image img, Color cor)> coresPecas =
+        new System.Collections.Generic.Dictionary<RectTransform, (Image, Color)>();
+
+    void Destacar()
+    {
+        foreach (var peca in new[] { pedaco, dnaQuebrado })
+        {
+            if (!peca) continue;
+            if (!coresPecas.TryGetValue(peca, out var info))
+            {
+                var img = peca.GetComponent<Image>();
+                if (!img) continue;
+                coresPecas[peca] = info = (img, img.color);
+            }
+
+            bool pegavel = false;
+            foreach (var p in new[] { direita, esquerda })
+                if (p != null && !p.fechada && !Segurada(peca) && PertoDe(peca, p.rt.position)
+                    && !(peca == dnaQuebrado && pedaco && !Segurada(pedaco) && PertoDe(pedaco, p.rt.position)))
+                    pegavel = true; // o pedaço tem prioridade: o DNA não acende se a ponta estiver no pedaço
+
+            Color c = info.cor;
+            if (Segurada(peca)) c = Color.Lerp(info.cor, corDestaque, 0.5f);
+            else if (pegavel) c = corDestaque;
+            info.img.color = c;
+        }
+    }
+
+    // Espaço onde as pinças se movem (o círculo; sem círculo, o Canvas)
+    Transform Espaco => circulo ? circulo : CanvasRT;
 
     bool Segurada(RectTransform peca) =>
         (direita != null && direita.segurando == peca) || (esquerda != null && esquerda.segurando == peca);
@@ -369,6 +433,7 @@ public class PainelReconstrucao : MonoBehaviour
         terminou = true;
         if (direita != null) direita.segurando = null;
         if (esquerda != null) esquerda.segurando = null;
+        foreach (var info in coresPecas.Values) info.img.color = info.cor; // tira o destaque
         Tocar(somEncaixe);
 
         // Encaixa suave e prende o pedaço no DNA

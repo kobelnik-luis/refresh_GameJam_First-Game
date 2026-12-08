@@ -356,7 +356,7 @@ RectTransform:
   m_GameObject: {fileID: 87752317}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 5.8177, y: 5.8177, z: 5.8177}
+  m_LocalScale: {x: 5.5605574, y: 5.5605574, z: 5.5605574}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 234367859}
@@ -366,7 +366,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -1.3398, y: 0.70715}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &153465298
@@ -1090,13 +1090,13 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 246171036}
-  - {fileID: 794018769}
   - {fileID: 1786065425}
+  - {fileID: 794018769}
   - {fileID: 812563143}
-  - {fileID: 1407367951}
   - {fileID: 2110183310}
-  - {fileID: 687543238}
+  - {fileID: 1407367951}
   - {fileID: 87752318}
+  - {fileID: 687543238}
   m_Father: {fileID: 558498087}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -1411,7 +1411,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Fundir \n(R$ 100,00)"
+  m_text: Fundir (R$ 100,00)
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1438,8 +1438,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 57.7
-  m_fontSizeBase: 57.7
+  m_fontSize: 48.01
+  m_fontSizeBase: 48.01
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1449,7 +1449,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
-  m_characterHorizontalScale: 1
+  m_characterHorizontalScale: 0.8
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -1806,19 +1806,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PainelFusao
   esquerda:
-  - botao: {fileID: 0}
-    especie: {fileID: 0}
-  - botao: {fileID: 0}
-    especie: {fileID: 0}
-  - botao: {fileID: 0}
-    especie: {fileID: 0}
+  - botao: {fileID: 246171037}
+    especie: {fileID: 11400000, guid: ed811c7328d90d742ad017a4c599a02e, type: 2}
+  - botao: {fileID: 1786065426}
+    especie: {fileID: 11400000, guid: 9818a37eceea6c348a04793f065ac2ab, type: 2}
+  - botao: {fileID: 794018770}
+    especie: {fileID: 11400000, guid: f742eccb18f280a46a7a29f3e3ce6ccd, type: 2}
   direita:
-  - botao: {fileID: 0}
-    especie: {fileID: 0}
-  - botao: {fileID: 0}
-    especie: {fileID: 0}
-  - botao: {fileID: 0}
-    especie: {fileID: 0}
+  - botao: {fileID: 812563144}
+    especie: {fileID: 11400000, guid: ed811c7328d90d742ad017a4c599a02e, type: 2}
+  - botao: {fileID: 2110183311}
+    especie: {fileID: 11400000, guid: 9818a37eceea6c348a04793f065ac2ab, type: 2}
+  - botao: {fileID: 1407367952}
+    especie: {fileID: 11400000, guid: f742eccb18f280a46a7a29f3e3ce6ccd, type: 2}
   corSelecionada: {r: 0.6, g: 1, b: 0.55, a: 1}
   precoFusao: 100
   textoSemDinheiro: "Dinheiro insuficiente! Cada fus\xE3o custa R$ {0},00."
@@ -1832,19 +1832,20 @@ MonoBehaviour:
   corBrilho: {r: 1, g: 1, b: 0.85, a: 1}
   tamanhoBrilho: 600
   botaoFundir: {fileID: 687543239}
-  textoFundir: Fundir
+  textoFundir: Fundir - R$100,00
   textoColetar: Coletar
   botaoVoltar: {fileID: 1781108538}
   cenaVoltar: GMP_Scene_Center
   texto: {fileID: 0}
   textoInicial: "Selecione duas plantas para realizar a fus\xE3o e gerar uma nova
     esp\xE9cie."
-  formatoResultado: "Nova esp\xE9cie: {0}!\nLeve a semente \xE0 geladeira at\xE9
-    ela ficar pronta."
+  formatoPreco: ' por {0} reais'
+  formatoResultado: "Fus\xE3o Conclu\xEDda!"
   textoNaoFunde: "Essas plantas n\xE3o podem se fundir."
   textoInventarioCheio: "Invent\xE1rio cheio! Libere um espa\xE7o."
-  somFusao: {fileID: 0}
-  somColetar: {fileID: 0}
+  somEscolher: {fileID: 8300000, guid: 44277da7448dc6f4ab4410f73140fbf1, type: 3}
+  somFusao: {fileID: 8300000, guid: d9f49493f782c024493ce870b3b3b176, type: 3}
+  somColetar: {fileID: 8300000, guid: 9f0add5b6ccab41428e4cd4d1add7c52, type: 3}
   volume: 1
   ignorarInventario: 0
 --- !u!1 &570799327
@@ -2933,8 +2934,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 15.12}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 32.83084, y: 17.70459}
-  m_SizeDelta: {x: 407.131, y: 407.131}
+  m_AnchoredPosition: {x: 36.265457, y: 7.8370724}
+  m_SizeDelta: {x: 407.131, y: 487.2355}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &915439300
 MonoBehaviour:

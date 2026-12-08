@@ -34,6 +34,18 @@ public class Vaso : MonoBehaviour
     [SerializeField] bool controleLuz;
     [Tooltip("Quanto cada clique em + / - muda a luz (em %)")]
     [SerializeField] float passoLuz = 25f;
+    [Tooltip("Só no vaso com luz: a planta fica este tanto maior (1.5 = 50% maior)")]
+    [SerializeField] float escalaPlantaLuz = 1.5f;
+    [Tooltip("Só no vaso com luz: onde fica a base da planta, em relação à altura do vaso (0.5 = metade do vaso, 0 = fundo, 1 = topo)")]
+    [SerializeField, Range(0f, 1f)] float basePlantaNoVasoLuz = 0.5f;
+    [Tooltip("Só no vaso com luz: ajuste extra da altura em cada fase (Semente, Broto, Crescendo, Final), somado ao Base Planta No Vaso Luz.\n" +
+             "Mesma medida: 0.1 = sobe 10% da altura do vaso, -0.1 = desce. Ex.: só a Final mais baixa = 0, 0, 0, -0.1")]
+    [SerializeField] float[] ajusteBaseLuzPorFase = { 0f, 0f, 0f, 0f };
+
+    [Header("Encaixe no slot")]
+    [Tooltip("Deslocamento do vaso em relação ao centro do slot quando encaixado (unidades do mundo).\n" +
+             "Y positivo = mais para cima. Vale só para este prefab: os outros vasos no mesmo slot não mudam.")]
+    [SerializeField] Vector2 deslocamentoEncaixe = Vector2.zero;
 
     public bool ControleLuz => controleLuz;
     public float Luz { get; private set; } // 0 a 100%, regulada pelos botões do painel
@@ -44,6 +56,7 @@ public class Vaso : MonoBehaviour
     {
         if (!controleLuz || Semente == null) return;
         Luz = Mathf.Clamp(Luz + passoLuz * Mathf.Sign(direcao), 0f, 100f);
+        AtualizarVisual(); // a cor do vaso com luz depende da luz também
     }
 
     public ItemData Semente { get; private set; }
@@ -136,6 +149,9 @@ public class Vaso : MonoBehaviour
         sr = GetComponent<SpriteRenderer>();
         if (sr) corOriginal = sr.color;
 
+        // Ícones sempre desenhados NA FRENTE da planta (com a mesma Order in Layer, a planta adulta podia cobri-los)
+        ColocarNaFrente(iconeSede);
+        ColocarNaFrente(iconeColetar);
         if (iconeSede) iconeSede.SetActive(false);
         if (iconeColetar) iconeColetar.SetActive(false);
         if (plantaRenderer) plantaRenderer.enabled = false; // vaso começa vazio
@@ -147,6 +163,20 @@ public class Vaso : MonoBehaviour
 
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += AoCarregarCena;
+    }
+
+    // Confere os ícones de novo quando o vaso já está pronto: vaso vazio nunca mostra sede nem coletar
+    void Start() => AtualizarVisual();
+
+    void ColocarNaFrente(GameObject icone)
+    {
+        if (!icone) return;
+        int frente = (plantaRenderer ? plantaRenderer.sortingOrder : 2) + 1;
+        foreach (var r in icone.GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            if (plantaRenderer) r.sortingLayerID = plantaRenderer.sortingLayerID;
+            if (r.sortingOrder < frente) r.sortingOrder = frente;
+        }
     }
 
     void OnDestroy()
@@ -244,6 +274,8 @@ public class Vaso : MonoBehaviour
     void SeguirHolder()
     {
         Vector3 p = holderAtual.position;
+        p.x += deslocamentoEncaixe.x;
+        p.y += deslocamentoEncaixe.y;
         p.z = Z_VASO;
         transform.position = p;
     }
@@ -253,6 +285,24 @@ public class Vaso : MonoBehaviour
         // O vaso fica na cena DontDestroyOnLoad, então usa a cena ativa
         return SceneManager.GetActiveScene().name == CENA_ARRASTAR;
     }
+
+    // ---- Nome ao passar o mouse: "Vaso" / "Vaso com luz", ou o nome da planta se tiver uma ----
+    public string NomeHover
+    {
+        get
+        {
+            string vaso = controleLuz ? "Vaso com luz" : "Vaso";
+            if (Semente == null) return vaso;
+            string planta = string.IsNullOrEmpty(Semente.nome) ? Semente.name : Semente.nome.Trim();
+            string[] fases = { "semente", "broto", "crescendo", "adulta" };
+            return $"{planta} ({fases[Mathf.Clamp(Fase, 0, fases.Length - 1)]})";
+        }
+    }
+
+    void OnMouseEnter() { if (!isBeingHeld && !MouseSobreUI()) Tooltip.Mostrar(NomeHover, this); }
+    void OnMouseOver()  { if (isBeingHeld || PainelVaso.Aberto) Tooltip.Esconder(this); }
+    void OnMouseExit()  => Tooltip.Esconder(this);
+    void OnDisable()    => Tooltip.Esconder(this);
 
     void OnMouseDown()
     {
@@ -344,12 +394,14 @@ public class Vaso : MonoBehaviour
     }
 
     // Dia novo: a água zera e o jogador precisa regar de novo (aparece a sede).
+    // No vaso com luz, a luz também volta para 0% e precisa ser ajustada de novo.
     void AoNovoDia()
     {
         if (Semente == null) return;
 
         cresceuHoje = false;
         Agua = 0f;
+        if (controleLuz) Luz = 0f;
         AtualizarVisual();
     }
 
@@ -401,9 +453,11 @@ public class Vaso : MonoBehaviour
 
     // Água no nível = vaso escuro. Com sede = cor normal e ícone de sede.
     // Pronta (fase final) = ícone "coletar" no lugar da sede.
+    // Vaso com luz: só muda de cor com água E luz certas (água no ponto, sem encharcar, e luz igual à necessária).
     void AtualizarVisual()
     {
-        if (sr) sr.color = AguaSuficiente
+        bool mudarCor = controleLuz ? AguaIdeal && LuzOk : AguaSuficiente;
+        if (sr) sr.color = mudarCor
             ? new Color(corOriginal.r * escurecer, corOriginal.g * escurecer, corOriginal.b * escurecer, corOriginal.a)
             : corOriginal;
         if (iconeSede) iconeSede.SetActive(ComSede);
@@ -430,6 +484,7 @@ public class Vaso : MonoBehaviour
         if (plantaRenderer.sprite && tamanhoPorFase != null && tamanhoPorFase.Length > 0)
         {
             float alvo = tamanhoPorFase[Mathf.Clamp(Fase, 0, tamanhoPorFase.Length - 1)];
+            if (controleLuz) alvo *= escalaPlantaLuz; // vaso com luz: planta maior
             Vector2 desenho = TamanhoDoDesenho(plantaRenderer.sprite);
             float maior = Mathf.Max(desenho.x, desenho.y);
             if (maior > 0f)
@@ -440,6 +495,41 @@ public class Vaso : MonoBehaviour
                 Vector3 pai = t.parent ? t.parent.lossyScale : Vector3.one;
                 t.localScale = new Vector3(s / Mathf.Abs(pai.x), s / Mathf.Abs(pai.y), 1f);
             }
+            if (controleLuz) DescerPlantaNoVaso(t);
+        }
+    }
+
+    // Vaso com luz: a base do desenho da planta desce até a metade da altura do desenho do vaso
+    // e fica centralizada nele (funciona em qualquer fase e com qualquer imagem de planta).
+    void DescerPlantaNoVaso(Transform t)
+    {
+        if (!sr || !sr.sprite) return;
+
+        DesenhoNoMundo(sr.sprite, transform, out Vector2 vasoMin, out Vector2 vasoMax);
+        DesenhoNoMundo(plantaRenderer.sprite, t, out Vector2 plantaMin, out Vector2 plantaMax);
+
+        float ajuste = ajusteBaseLuzPorFase != null && ajusteBaseLuzPorFase.Length > 0
+            ? ajusteBaseLuzPorFase[Mathf.Clamp(Fase, 0, ajusteBaseLuzPorFase.Length - 1)] : 0f;
+        float alvoY = Mathf.LerpUnclamped(vasoMin.y, vasoMax.y, basePlantaNoVasoLuz + ajuste);
+        float alvoX = (vasoMin.x + vasoMax.x) / 2f;
+        Vector3 p = t.position;
+        p.x += alvoX - (plantaMin.x + plantaMax.x) / 2f;
+        p.y += alvoY - plantaMin.y;
+        t.position = p;
+    }
+
+    // Caixa (mundo) só da parte desenhada do sprite, sem o espaço transparente
+    static void DesenhoNoMundo(Sprite sprite, Transform dono, out Vector2 min, out Vector2 max)
+    {
+        var v = sprite.vertices;
+        if (v == null || v.Length == 0) { var b = sprite.bounds; v = new[] { (Vector2)b.min, (Vector2)b.max }; }
+        min = new Vector2(float.MaxValue, float.MaxValue);
+        max = new Vector2(float.MinValue, float.MinValue);
+        foreach (var p in v)
+        {
+            Vector2 w = dono.TransformPoint(p);
+            min = Vector2.Min(min, w);
+            max = Vector2.Max(max, w);
         }
     }
 
